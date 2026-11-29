@@ -1,3 +1,87 @@
+## 1. Inode 
+An inode is a data structure in Linux that stores metadata about a file, such as permissions, ownership, timestamps, file size, and disk block locations. The filename itself is not stored in the inode; instead, the filename points to an inode number. Linux uses the inode to locate and manage the actual file data on disk.
+
+**When to use/know it**: Inodes are useful for troubleshooting disk space issues, checking file metadata, identifying files uniquely, and understanding hard links and filesystem behavior.
+
+## 2. Hard Link 
+A hard link is an additional filename that points directly to the same inode as the original file. Since both filenames share the same inode, they refer to the same data on disk. Any changes made through one file are reflected in the other. Even if the original file is deleted, the data remains accessible through the hard link until all links to that inode are removed.
+
+**When to use:** Hard links are used when multiple file names need to reference the same data without consuming extra disk space, such as maintaining backup copies or providing alternate access names to a file within the same filesystem.
+
+```
+touch file1  
+ln file1 file2  
+ln file1 file3  
+then:  
+file1 ----\
+file2 ----- > inode 12345 ---> data
+file3 ----/
+```
+
+## 3. Soft Link / Symbolic Link 
+A soft link, also known as a symbolic link, is a special file that stores the path to another file or directory. Unlike a hard link, it has its own inode and points to the target file by pathname. If the target file is moved or deleted, the symbolic link becomes a broken link because the path it references no longer exists.
+
+**When to use:** Soft links are commonly used to create shortcuts to files or directories, link files across different filesystems, manage application versions, and simplify access to frequently used locations.
+```
+/bin -> /usr/bin
+/lib -> /usr/lib
+```
+```
+ln -s file1 link1
+ln -s file1 link2
+Then each file have diff inode:
+12345 file1
+23456 link1
+34567 link2
+```
+
+**Why do we need Links in Linux?**  
+Links are used to provide multiple ways to access files without duplicating data. Hard links are used when multiple filenames should point to the same file and survive deletion of the original filename. Soft links are used as shortcuts to files or directories, can work across filesystems, and are commonly used for application version management, configuration paths, and easy directory access.
+
+Note>> A file can have multiple hard links, meaning multiple filenames can point to the same inode. However, a file itself has only one inode. In the case of symbolic links, each symlink has its own inode and stores the path to the target file rather than sharing the target file's inode.
+
+---
+## File Types in Linux
+Linux supports several file types that can be identified by the first character in the output of ls -l:
+
+**Regular File (-)** – Stores data such as text files, scripts, logs, and application files.
+**Directory (d)** – Organizes and contains files and subdirectories.
+**Symbolic Link (l)** – Acts as a shortcut that points to another file or directory.
+**Character Device (c)** – Represents devices that transfer data character by character (e.g., /dev/null, keyboard, terminal).
+**Block Device (b)** – Represents storage devices that transfer data in blocks (e.g., HDDs, SSDs).
+**Named Pipe (p)** – Enables communication between processes.
+**Socket (s)** – Facilitates communication between applications or network services.
+
+---
+**cp** creates a duplicate copy of a file.
+**mv** moves a file from one location to another or renames it.
+**rsync** synchronizes files and transfers only changed blocks, making it faster and suitable for backups and remote transfers.
+
+### Find files larger than 1 GB
+find /var -type f -size +1G
+
+### Delete files older than 30 days
+Find Only: find /var/log -type f -mtime +30
+Delete: find /var/log -type f -mtime +30 -delete
+
+### Search for "ERROR" in logs
+grep ERROR app.log or grep -i ERROR app.log
+
+### Monitor a log file in real time
+tail -f app.log  
+tail -100f app.log  
+Shows new log entries as they are written.
+-f = to follow in realtime
+
+### Create and extract tar archive
+tar -czvf backup.tar.gz /data  
+c = create
+z = gzip compression
+v = verbose
+f = filename
+
+
+---
 ### Variable
 In variable do not add space before or after type `=` sign  
 variable_name="you_name"
@@ -408,7 +492,6 @@ Example Backup File Created: /tmp/hosts.2026-09-01.12345
 ---
 
 ## kill and trap command
-
 `kill` sends a signal to a process (usually to stop it), while `trap` is used inside a script to catch those signals and run a specific cleanup action instead of crashing.
 
 ### The kill Command (The Sender)
