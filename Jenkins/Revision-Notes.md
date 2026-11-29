@@ -3,7 +3,11 @@
 Open-source CI/CD automation server  
 Automates Build → Test → Deploy  
 Pipeline as Code using Jenkinsfile  
-Declarative (preferred) vs Scripted (flexible)  
+Declarative (preferred) vs Scripted (flexible) 
+
+**Freestyle Job**:Configured through Jenkins UI, Small/simple tasks  
+**Pipeline Job:** CI/CD workflow defined in Jenkinsfile. Most modern CI/CD implementations  
+**A Multibranch Pipeline** automatically scans the repository and creates separate pipelines for branches such as feature, develop, main, and PR branches. Jenkins detects branches that contain a Jenkinsfile and runs the appropriate pipeline automatically. This is useful when multiple developers work on different branches simultaneously.
 
 ## End-to-End Flow
 Git Push → Webhook → Jenkins → Build → Test → SonarQube → Docker Image → ECR → Helm → Kubernetes → Monitoring
@@ -29,6 +33,8 @@ Has Workspace
 Controller Assigns Work and Agent Executes
 
 Never run heavy builds on controller.
+
+
 
 ---
 # Executors
@@ -60,6 +66,22 @@ Lower cost
 Ephemeral builds  
 
 Scale Jenkins by adding Pods, not Executors.
+
+## How does Jenkins communicate with agents?
+**1. SSH Agent (most common for Linux)**  
+Jenkins Controller connects to the agent over SSH.  
+Requires Java installed on the agent.  
+Jenkins launches the agent process remotely.  
+
+**2. Kubernetes Agents**
+Jenkins Kubernetes Plugin creates temporary pods.  
+Jenkins communicates with the pod and runs pipeline stages inside it.  
+Pod is destroyed after the job completes.  
+
+## Have you used static agents or dynamic agents?
+
+In my first project, we used static agents running on EC2 instances. These agents were permanently available and Jenkins scheduled jobs on them.
+In another project, we used dynamic Kubernetes agents. Jenkins created temporary Kubernetes pods whenever a pipeline started, executed the job inside the pod, and deleted the pod after completion. This provided better scalability and resource utilization.
 
 ---
 ## Workspace vs Pipeline State  
@@ -419,6 +441,37 @@ Deploy permissions:
 - Who Can View Credentials
 
 Credential access
+
+
+## Explain how Jenkins credentials work. How would you securely use GitHub token, AWS credentials, Docker credentials, and Kubernetes kubeconfig?
+In our environment, we preferred using AWS Secrets Manager instead of storing application secrets directly in Jenkins.   Jenkins retrieves the secrets at runtime using an IAM Role attached to the Jenkins EC2 instance or Kubernetes agent.  
+For a GitHub Personal Access Token, we store the token in AWS Secrets Manager and retrieve it during the checkout stage when accessing private repositories.  
+For AWS access, we avoid storing access keys altogether. Jenkins uses an IAM Role with the required permissions for services such as ECR, S3, or EKS.  
+For Docker Hub credentials, the username and password are stored in AWS Secrets Manager. Jenkins retrieves them at runtime and performs the Docker login before pushing or pulling images.  
+For Kubernetes access, the kubeconfig file can be stored securely in AWS Secrets Manager or generated dynamically for EKS using:
+```
+aws eks update-kubeconfig \
+--region ap-south-1 \
+--name my-cluster
+```
+
+## Show me how Jenkins accesses Secrets Manager in a pipeline
+```
+def secret = sh(
+    script: '''
+    aws secretsmanager get-secret-value \
+    --secret-id my-secret \
+    --query SecretString \
+    --output text
+    ''',
+    returnStdout: true
+).trim()
+````
+
+
+
+## How does Jenkins authenticate to AWS Secrets Manager?
+Jenkins runs on an EC2 instance or Kubernetes pod that has an IAM Role attached. The role is granted permissions such as secretsmanager:GetSecretValue, allowing Jenkins to retrieve secrets without storing AWS access keys.
 
 ---
 ## Rollback Strategy
