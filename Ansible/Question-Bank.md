@@ -50,6 +50,21 @@ Ansible was used for regular OS patching and package updates across multiple ser
     state: latest
 ```
 
+## Ansible copy module
+---
+- name: Copy file from local to remote clients
+  hosts: all
+
+  tasks:
+    - name: Copying file
+      become: true
+      copy:
+        src: /home/iafzal/some.cfg
+        dest: /tmp
+        owner: iafzal
+        group: iafzal
+        mode: '0644'
+
 ## Q. Explain Ansible Architecture.
 Control Node = Machine where Ansible is installed.  
 Managed Nodes = Target servers managed by Ansible.  
