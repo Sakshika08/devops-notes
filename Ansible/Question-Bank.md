@@ -198,6 +198,29 @@ include_role:	Include a role (dynamic
 
 ```
 
+## Command Module VS shell command
+The command module executes commands directly without invoking a shell, making it more secure and preferred for most tasks. The shell module runs commands through a shell and supports shell features such as pipes (|), redirection (>), environment variables ($VAR), and command chaining (&&). I use command by default and switch to shell only when shell functionality is required.  
+Works: 
+- command: ls -l /tmp  
+- command: systemctl status nginx  
+Does not Work:  
+- command: cat file.txt | grep ERROR  
+- command: echo hello > file.txt
+Works:
+- shell: cat file.txt | grep ERROR  
+- shell: echo hello > file.txt  
+
+If the command contains any of these: |, >, >>, <, $VAR, &&, || or * Use shell Otherwise Use command (best practice). 
+
+
+**Script module**
+`script: cfile.sh`
+The script module automatically copies the script from the control node and executes it on the target host.
+
+### What is the difference between shell and script modules?
+"shell executes commands or scripts that already exist on the managed node, while script copies a local script from the Ansible control node to the managed node and then executes it."
+
+
 ## Blocks
 Blocks are used to group tasks and implement error handling using block, rescue, and always sections.  
 If a task inside the block fails, execution moves to the rescue section where corrective actions such as rollback, logging, or notifications can be performed. The always section runs regardless of success or failure, similar to a finally block in programming.  
