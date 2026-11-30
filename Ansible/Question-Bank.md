@@ -407,4 +407,7 @@ Run ad-hoc command:  `ansible web -m command -a "uptime"`
 `ansible-playbook -i inventory.ini site.yml` → Uses specified inventory file.  
 `ansible-playbook site.yml --limit web` → Runs only on web hosts.  
 `ansible-vault encrypt secrets.yml` → Encrypts sensitive files.  
-
+` ansible all -m file -a "path=path_loacation state=directory mode=0700" ` → Create directory and set 0700 perm
+`ansible all -m reboot`→ root all servers
+`ansible all -a "uptime"` `→ show uptime of remote ser (works because command is the default module when -m is omitted.)
+`ansible all -m steup` → gather facts
