@@ -1,21 +1,27 @@
-Scenario 1
+## A Jenkins build suddenly fails after working successfully for months. How would you troubleshoot it?
 
-Git commit was pushed but Jenkins build did not start.
+First, I would check the Jenkins console output and identify exactly which stage is failing. Since the pipeline was previously working, I would compare recent changes in code, Jenkins configuration, credentials, infrastructure, or dependencies.  
+If the failure occurs during Git checkout, I would verify repository connectivity, Git credentials/token validity, repository URL, and webhook status.  
+If the build stage fails, I would inspect build logs, dependency errors, package repository availability, and any recent application code changes.  
+If the Docker build fails, I would validate the Dockerfile, build context, image tags, and Docker daemon availability on the Jenkins agent.  
+If pushing to ECR fails, I would verify IAM permissions, ECR repository existence, authentication using aws ecr get-login-password, and network connectivity.  
+If deployment to EKS fails, I would check Helm release status, Kubernetes events, deployment status, pod status, container logs, and kubeconfig/IAM permissions.  
+Throughout the investigation, I would also verify that Jenkins can access all required secrets and credentials and review agent health, disk space, CPU, and memory resources.
 
-What would you check?
+## What is a Jenkins Shared Library? Why would you use it? Have you used one?
+Jenkins Shared Library is a mechanism to store reusable pipeline code in a separate Git repository. It helps avoid duplication by allowing multiple Jenkins pipelines to use the same functions, stages, and logic.  
+We use Shared Libraries to make pipelines modular, maintainable, and consistent across projects. Instead of copying the same code into every Jenkinsfile, common logic such as build, test, SonarQube scan, Docker image creation, and deployment functions can be stored in a Shared Library.  
+One major advantage is that if we need to update a common pipeline function, we only change it once in the Shared Library repository, and all pipelines using that library automatically get the updated behavior.  
+In my project, we used Shared Libraries for common CI/CD stages such as build, test, and deployment activities to reduce duplication and standardize pipelines across teams.  
 
+
+## Git commit was pushed but Jenkins build did not start.
 Answer Flow
-
 ✅ Webhook configured?
-
 ✅ Webhook delivery status in GitHub
-
 ✅ Jenkins reachable from GitHub
-
 ✅ Correct repository URL
-
 ✅ Jenkins job trigger settings
-
 ✅ Jenkins logs
 
 Scenario 2
