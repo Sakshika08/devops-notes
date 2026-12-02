@@ -48,6 +48,19 @@ sum = a + b
 print("Sum =", sum)
 ```
 
+## AWS cleanup
+
+
+## Inventory generation
+
+
+## Cost reports
+
+
+## Slack notifications
+
+
+
 ### Write Python to read a file
 ```
 with open("app.log", "r") as f:
