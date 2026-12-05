@@ -19,6 +19,8 @@ If I run: docker run my-image test.py
 Docker executes: python test.py  
 In real-world applications, I typically use ENTRYPOINT for the application executable and CMD for default runtime parameters.
 
+## Difference Between Docker Image and Docker Layer
+A Docker image is the complete packaged application, while Docker layers are the individual read-only building blocks that make up the image. Docker uses layers to optimize storage, caching, and image distribution.
 
 ## 🔥 Q. Which Docker Base Image Did You Use for Your Application and Why?
 In most projects, I prefer lightweight base images such as Alpine-based images or official language-specific images like Python, Node.js, or OpenJDK images.
