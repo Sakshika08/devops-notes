@@ -10,6 +10,13 @@ I would choose NLB for performance-sensitive applications requiring high through
 Project Example (NLB): Load balancing TCP traffic for a database or a high-performance messaging application.  
 Project Example (ALB): Routing user traffic to multiple microservices running on EKS based on URL paths.
 
+## Why do we have three different kinds of IAM policy types: AWS Managed, Customer Managed, and Inline Policies?
+AWS provides three types of IAM policies because different organizations require different levels of control, reusability, and management.
+**AWS Managed Policies** are created and maintained by AWS.  
+**Customer Managed Policies** are created and maintained by the customer.  
+**Inline Policies** are directly embedded into a specific user, role, or group and have a one-to-one relationship.  
+AWS Managed Policies provide quick and standardized permissions, Customer Managed Policies provide reusable least-privilege access for organizations, and Inline Policies handle unique one-off permission requirements for specific users or roles. Having all three gives flexibility for different security and operational needs.
+
 ## Suppose you have an application running on EC2 instances behind an ALB. How does an Auto Scaling Group work?  
 Explain: What is an Auto Scaling Group?, Difference between Scale Out and Scale In?  
 What metrics can trigger scaling? What happens if one EC2 instance becomes unhealthy?  
