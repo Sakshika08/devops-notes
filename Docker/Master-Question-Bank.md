@@ -33,3 +33,11 @@ Next, I perform vulnerability scanning using tools such as Trivy or Grype. If cr
 I avoid running containers as the root user, remove unnecessary packages and dependencies, and keep images updated with the latest security patches.  
 Images are stored in secure registries such as Amazon ECR with image scanning enabled, and access is controlled through IAM permissions.  
 I also ensure secrets are never baked into container images and are instead retrieved from Kubernetes Secrets, AWS Secrets Manager, or HashiCorp Vault.
+
+## What is Multi-Architecture Docker Image Build?
+Multi-architecture Docker images allow the same image tag to run on multiple CPU architectures such as:  
+AMD64 (Intel/AMD)  
+ARM64 (AWS Graviton, Apple Silicon)  
+Docker Buildx can be used to build images for multiple platforms.
+Docker creates a manifest that points to architecture-specific images. When a system pulls the image, Docker automatically downloads the correct image for that architecture.  
+This is useful when applications need to run on both traditional x86 servers and ARM-based environments such as AWS Graviton instances.
