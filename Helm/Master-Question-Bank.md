@@ -568,5 +568,11 @@ Rollback: ` helm rollback my-app 2 `
 
 Verify: ` helm status my-app `  
 
----
+## Which repository is used to store and access Helm charts?
+We mostly store Helm charts in OCI-compliant registrie (ECR) and access them through Helm repository configuration.
+Store: 
+`helm package mychart`  
+`helm push mychart-1.0.0.tgz oci://123456789.dkr.ecr.us-east-1.amazonaws.com/helm`  
+Pull: `helm pull oci://123456789.dkr.ecr.us-east-1.amazonaws.com/helm/mychart`  
+Install: `helm install app oci://123456789.dkr.ecr.us-east-1.amazonaws.com/helm/mychart`
 
