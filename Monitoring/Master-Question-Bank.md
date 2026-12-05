@@ -374,7 +374,25 @@ Examples:
 CloudWatch, 
 Datadog Agent
 
----
+## How do you connect Prometheus to Grafana?
+Grafana does not collect metrics directly. It uses Prometheus as a data source. First, I ensure Prometheus is running and collecting metrics from targets. Then in Grafana:
+Go to Connections → Data Sources  
+Click Add Data Source  
+Select Prometheus  
+Enter Prometheus URL  
+Click Save & Test  
+Once the connection is successful, I can create dashboards using PromQL queries and visualize metrics like CPU, memory, pod health, request rate, and application metrics.
+
+## How do you verify connection?
+Use Save & Test button. If Grafana can query Prometheus successfully, the connection is working.
+
+## What is rate() and irate() in Prometheus?
+Both rate() and irate() are PromQL functions used with counter metrics.  
+rate() calculates the average per-second increase of a metric over a specified time range.  
+This provides a smooth and stable CPU usage trend and is suitable for dashboards and long-term monitoring.  
+irate() calculates the rate using only the last two data points.  
+Since it reacts quickly to changes, it is useful for detecting sudden spikes but can be noisy.  
+For CPU monitoring I generally prefer rate() because it gives a more stable view, while irate() is useful for detecting short-term spikes or sudden traffic increases.
 
 ###  Explain the difference way in which prometheus can get metrics ?
 Prometheus supports two metric collection models: pull-based and push-based. In our organization, most metrics are collected using the pull model, where applications expose a /metrics endpoint and Prometheus scrapes it at regular intervals.Developers expose the required application metrics, and Prometheus is configured to discover and scrape those targets.  
