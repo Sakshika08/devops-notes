@@ -398,6 +398,12 @@ For CPU monitoring I generally prefer rate() because it gives a more stable view
 Prometheus supports two metric collection models: pull-based and push-based. In our organization, most metrics are collected using the pull model, where applications expose a /metrics endpoint and Prometheus scrapes it at regular intervals.Developers expose the required application metrics, and Prometheus is configured to discover and scrape those targets.  
 For short-lived jobs such as batch jobs or temporary containers, we use Pushgateway, where applications push metrics before terminating. Pull-based collection is generally preferred because it is simpler, more reliable, and allows Prometheus to detect target availability.
 
+## Monitoring Long-Running APIs and Batch Jobs Across Multiple Clouds and Firewalls with Prometheus
+For long-running API services, I would configure Prometheus to scrape metrics directly from the application endpoints using service discovery mechanisms such as Kubernetes service discovery.  
+For nightly ETL batch jobs, since they are not continuously running services, I would use Prometheus Pushgateway. The batch job pushes its metrics to Pushgateway before completion, and Prometheus scrapes metrics from Pushgateway.  
+For services running behind corporate firewalls, exposing Prometheus directly is usually not desirable. In such cases, I would deploy a local Prometheus instance inside the firewall and use Prometheus federation or remote_write to forward metrics to a centralized monitoring platform.  
+For Kubernetes clusters deployed across multiple cloud providers, I would deploy Prometheus in each cluster and aggregate metrics centrally using either: Thanos as it provides global querying, long-term storage, and high availability across multiple clusters.  
+This architecture allows all API services, ETL workloads, on-prem systems, and multi-cloud Kubernetes environments to be monitored from a single Grafana dashboard.
 
 ## How do you monitor pod CPU and memory usage in Prometheus without using Grafana?
 We use Prometheus metrics and PromQL queries to monitor pod CPU and memory utilization. For CPU, I query `container_cpu_usage_seconds_total`, and for memory, I use `container_memory_working_set_bytes`. During troubleshooting, I compare the actual usage against the configured requests and limits and look for signs such as high resource consumption, CPU throttling, pod restarts, or OOMKilled events.  
