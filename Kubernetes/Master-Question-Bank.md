@@ -212,7 +212,6 @@ kubectl get nodes -o wide
 ```
 Best Practice (Important) → Always upgrade step-by-step (N → N+1)
 
----
 ## 🔥 Q. During peak traffic, if the Ingress Controller fails to route requests efficiently, how would you diagnose and scale it?
 If the Ingress Controller starts struggling during peak traffic, I would first determine whether the issue is related to the controller itself, backend services, or infrastructure resources.  
 I would start by checking the Ingress Controller pods, logs, and resource utilization to see if CPU or memory exhaustion is causing request delays or dropped connections.  
@@ -221,6 +220,34 @@ If the controller pods are reaching resource limits, I would increase CPU and me
 I would also review the Ingress configuration for inefficient routing rules, rate limiting policies, SSL termination overhead, or any misconfigurations that might affect performance during high traffic.  
 Finally, I would monitor the system after scaling to ensure that request latency, throughput, and error rates return to acceptable levels.
 
----
+## Real Example of Horizontal vs Vertical Scaling
+In one of my projects, we had a Java application running on Kubernetes.  
+During peak usage, the application pods started experiencing high CPU utilization.  
+For horizontal scaling, we increased the number of pod replicas using an HPA (Horizontal Pod Autoscaler). For example, the application scaled from 3 pods to 10 pods based on CPU usage. This distributed the load across multiple instances and improved availability.  
+For vertical scaling, we had a PostgreSQL database pod that was memory constrained. Since databases are generally stateful and not as easy to scale horizontally, we increased the CPU and memory allocated to the pod from 2 vCPU and 4 GB RAM to 4 vCPU and 8 GB RAM. This improved query performance without adding more database instances.  
+So  I typically use horizontal scaling for stateless applications and vertical scaling for components such as databases where scaling out is more complex.
 
+## What is North-South and East-West Traffic in Kubernetes?
+In Kubernetes, North-South traffic refers to traffic entering or leaving the cluster. For example, when a user accesses an application through an Ingress, Load Balancer, or API Gateway, that is North-South traffic.  
+East-West traffic refers to communication inside the cluster, such as Pod-to-Pod, Service-to-Service, or communication between microservices.  
+Securing East-West traffic is equally important because if one pod gets compromised, an attacker may move laterally to other services. Technologies like Network Policies and service meshes such as Istio can be used to control and secure this communication using mTLS. 
 
+## How to Secure Communication Between Pods?
+First, I would use Kubernetes Network Policies to control which pods can communicate with each other.  
+Second, I would use a service mesh such as Istio, which provides mTLS (Mutual TLS) to encrypt traffic between pods automatically.  
+Third, I would follow the principle of least privilege by allowing only the required communication paths.  
+Additionally, I would use RBAC, namespace isolation, and monitor traffic using tools such as Istio, Prometheus, and Grafana. 
+Together, these controls help secure East-West traffic and reduce lateral movement risks if a pod is compromised.
+
+## Troubleshooting a Containerized Application - How Would You Check Container Logs?
+When troubleshooting a containerized application, I first check whether the container is running using: `docker ps`  
+If the container is running, I inspect its logs: `docker logs <container-id>`  
+For live monitoring: `docker logs -f <container-id>`  
+To view recent logs: `docker logs --since 1h <container-id>`  
+If the logs are large, I filter them using Linux commands:  
+`docker logs <container-id> | grep ERROR`  
+`docker logs <container-id> | tail -n 100`  
+Based on the log output, I identify application errors, dependency issues, configuration problems, or connectivity failures and continue troubleshooting accordingly.
+
+## What are PV and PVC? What role do they play?
+PV is the actual storage resource in Kubernetes, while PVC is a request for that storage. A pod does not directly use a PV. Instead, it mounts a PVC, and Kubernetes binds the PVC to a suitable PV. The PV can exist independently and can be statically or dynamically provisioned.
