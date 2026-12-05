@@ -1,3 +1,39 @@
+## How is your Kubernetes setup done on AWS?
+In my project, Kubernetes is hosted on Amazon EKS (Elastic Kubernetes Service). AWS manages the Kubernetes control plane, while we manage the worker nodes and application deployments.  
+The EKS cluster is deployed inside a dedicated VPC spread across multiple Availability Zones for high availability. Worker nodes are created using EKS Managed Node Groups and run EC2 instances.  
+Applications are containerized using Docker. Developers push code to Git repositories, and Jenkins/GitHub Actions pipelines build Docker images and push them to Amazon ECR.  
+Deployment to Kubernetes is done using Helm charts. We maintain separate values files for development, staging, and production environments.  
+For networking, services are exposed through Kubernetes Services and AWS Load Balancers using the AWS Load Balancer Controller. Internal applications use internal load balancers, while public-facing applications use internet-facing ALBs.  
+Sensitive information such as database passwords and API keys is stored in Kubernetes Secrets, while non-sensitive configuration is stored in ConfigMaps.  
+We use Horizontal Pod Autoscaler for application scaling and Cluster Autoscaler/Karpenter to automatically add or remove worker nodes based on workload demand.  
+Monitoring is done using Prometheus and Grafana, while logs are collected through Fluent Bit and sent to CloudWatch.  
+For persistent storage, we use EBS volumes through Kubernetes Storage Classes and Persistent Volume Claims.  
+We also implement RBAC for access control and use IAM Roles for Service Accounts (IRSA) so that pods can securely access AWS services without storing AWS credentials inside containers
+```
+              Internet Users
+                      |
+                 AWS ALB
+                      |
+                Ingress Controller
+                      |
+    -----------------------------------
+    |                |               |
+ Service A      Service B      Service C
+    |                |               |
+   Pods            Pods            Pods
+    |                |               |
+ -----------------------------------------
+ |           EKS Cluster                  |
+ |                                        |
+ | Node Group 1    Node Group 2           |
+ |   EC2               EC2                |
+ -----------------------------------------
+             |
+             VPC
+             |
+     RDS / S3 / SQS / SNS
+```
+
 ## 🔥 Q. Explain the complete request flow from a browser to a Kubernetes pod.
 When a user enters a URL in the browser, the browser first performs DNS resolution to obtain the IP address of the application. The request then reaches the Load Balancer, which forwards the request to the Kubernetes Ingress Controller.
 The Ingress Controller evaluates the host and path rules defined in the Ingress resource and routes the request to the appropriate Kubernetes Service. The Service then forwards the request to one of the healthy backend Pods based on its label selectors.  
@@ -251,3 +287,6 @@ Based on the log output, I identify application errors, dependency issues, confi
 
 ## What are PV and PVC? What role do they play?
 PV is the actual storage resource in Kubernetes, while PVC is a request for that storage. A pod does not directly use a PV. Instead, it mounts a PVC, and Kubernetes binds the PVC to a suitable PV. The PV can exist independently and can be statically or dynamically provisioned.
+
+## A pod is trying to access a volume, but gets an access error. We want another pod to access the same volume. What can we do?
+I would first check the PV access mode. If the volume is configured as ReadWriteOnce, another pod may not be able to mount it. For shared access across multiple pods, I would use a storage solution that supports ReadWriteMany, such as Amazon EFS or NFS, and configure the PV/PVC accordingly.
