@@ -379,6 +379,12 @@ Example:
     url: http://localhost:8080/health
     status_code: 200
 ```
+## Security team requires certain security packages on all servers. How would you design a solution and ensure compliance?
+To ensure security packages are installed on all servers, I would use Ansible because it provides centralized configuration management and automated enforcement.  
+First, I would create an Ansible playbook that installs and verifies the required security packages.
+I would store the playbook in Git and execute it through an Ansible Automation Pipeline or AWX.   
+For newly provisioned servers, I would integrate the Ansible playbook into the server provisioning process through Terraform and Jenkins so that security packages are automatically installed before the server is handed over for use. 
+This ensures compliance from day one and prevents configuration drift.
 
 ## Q. Jenkins triggers an Ansible playbook, but the job fails immediately. Where do you start?
 First, I would check the Jenkins console logs to identify the failure stage. Then I would verify credential configuration, inventory availability, SSH connectivity, playbook syntax, variable files, and Ansible execution logs.
