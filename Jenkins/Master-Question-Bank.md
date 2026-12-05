@@ -8,11 +8,50 @@ If pushing to ECR fails, I would verify IAM permissions, ECR repository existenc
 If deployment to EKS fails, I would check Helm release status, Kubernetes events, deployment status, pod status, container logs, and kubeconfig/IAM permissions.  
 Throughout the investigation, I would also verify that Jenkins can access all required secrets and credentials and review agent health, disk space, CPU, and memory resources.
 
+## Which build tools are you aware of and what build tools are used in your project?
+In my project, the application is Java-based, so we primarily use Maven as the build tool. (pip gor python)  
+Maven is responsible for:  
+Managing project dependencies  
+Compiling the source code  
+Running unit tests  
+Packaging the application into a JAR or WAR file  
+
+In our Jenkins pipeline, Maven is executed during the build stage using commands like:  
+`mvn clean package` or  `mvn clean install`  
+We also integrate tools like SonarQube during the Maven build process for code quality checks before building Docker images and deploying applications.
+
+## Why Maven?
+Maven provides dependency management through the pom.xml file, ensures consistent builds across environments, and has a large plugin ecosystem that integrates well with Jenkins, SonarQube, Nexus, and Artifactory.
+
 ## What is a Jenkins Shared Library? Why would you use it? Have you used one?
 Jenkins Shared Library is a mechanism to store reusable pipeline code in a separate Git repository. It helps avoid duplication by allowing multiple Jenkins pipelines to use the same functions, stages, and logic.  
 We use Shared Libraries to make pipelines modular, maintainable, and consistent across projects. Instead of copying the same code into every Jenkinsfile, common logic such as build, test, SonarQube scan, Docker image creation, and deployment functions can be stored in a Shared Library.  
 One major advantage is that if we need to update a common pipeline function, we only change it once in the Shared Library repository, and all pipelines using that library automatically get the updated behavior.  
-In my project, we used Shared Libraries for common CI/CD stages such as build, test, and deployment activities to reduce duplication and standardize pipelines across teams.  
+In my project, we used Shared Libraries for common CI/CD stages such as build, test, and deployment activities to reduce duplication and standardize pipelines across teams.    
+
+## Describe how you would implement a test categorization strategy to reduce the CI pipeline time while maintaining a comprehensive coverage.
+To reduce CI pipeline time while maintaining good coverage, I categorize tests into three layers: fast, medium, and slow tests.  
+Fast tests are unit tests that run on every commit. They have no external dependencies and provide feedback within seconds.  
+Medium tests are integration tests that run during pull request validation. These may use test containers, mock services, or temporary databases to verify interactions between components.  
+Slow tests are end-to-end tests that validate complete user workflows. Since they are resource-intensive, they run only after PR approval, on merge to the main branch, or before a release.  
+To further optimize execution time, I run tests in parallel, use dependency caching, and distribute long-running tests across multiple runners. This approach gives developers quick feedback while ensuring comprehensive validation before code reaches production.
+
+## We have a stage in Jenkins which requires to use agents with at least 500 MB of Ram. How do you advise to do this in Jenkins?
+If a particular Jenkins stage requires at least 500 MB RAM, the solution depends on how Jenkins agents are deployed.  
+If Jenkins is running on VMs or EC2 instances, I would label agents based on their capabilities, such as high-memory. Then I would configure the specific stage to run only on agents with that label.  
+```
+stage('Build') {
+  agent { label 'high-memory' }
+  steps {
+    sh 'mvn clean package'
+```
+If Jenkins is running on Kubernetes, I would use a Kubernetes agent with resource requests and limits defined in the pod template. This ensures Jenkins schedules the workload only on nodes that can provide the required memory.  
+The approach I choose depends on the Jenkins infrastructure, but the goal is to ensure resource-intensive stages run on appropriately sized agents without impacting other workloads.
+```
+resources:
+  requests:
+    memory: "500Mi"
+```
 
 
 ## Git commit was pushed but Jenkins build did not start.
