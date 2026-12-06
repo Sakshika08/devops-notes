@@ -1,5 +1,4 @@
 ## A Jenkins build suddenly fails after working successfully for months. How would you troubleshoot it?
-
 First, I would check the Jenkins console output and identify exactly which stage is failing. Since the pipeline was previously working, I would compare recent changes in code, Jenkins configuration, credentials, infrastructure, or dependencies.  
 If the failure occurs during Git checkout, I would verify repository connectivity, Git credentials/token validity, repository URL, and webhook status.  
 If the build stage fails, I would inspect build logs, dependency errors, package repository availability, and any recent application code changes.  
@@ -9,7 +8,7 @@ If deployment to EKS fails, I would check Helm release status, Kubernetes events
 Throughout the investigation, I would also verify that Jenkins can access all required secrets and credentials and review agent health, disk space, CPU, and memory resources.
 
 ## Which build tools are you aware of and what build tools are used in your project?
-In my project, the application is Java-based, so we primarily use Maven as the build tool. (pip gor python)  
+In my project, the application is Java-based, so we primarily use Maven as the build tool. (pip for python)  
 Maven is responsible for:  
 Managing project dependencies  
 Compiling the source code  
@@ -53,179 +52,51 @@ resources:
     memory: "500Mi"
 ```
 
-
 ## Git commit was pushed but Jenkins build did not start.
 Answer Flow
-✅ Webhook configured?
-✅ Webhook delivery status in GitHub
-✅ Jenkins reachable from GitHub
-✅ Correct repository URL
-✅ Jenkins job trigger settings
-✅ Jenkins logs
-
-Scenario 2
-
-Pipeline failed during Git checkout.
-
-What would you check first?
-
-Answer
-
-✅ Repository URL
-
-✅ Jenkins credentials
-
-✅ Git token/SSH key validity
-
-✅ Agent internet connectivity
-
-✅ Branch name exists
-
-Scenario 3
-
-SonarQube stage failing.
-
-What would you investigate?
-
-Answer
-
-✅ SonarQube server reachable
-
-✅ Authentication token valid
-
-✅ Sonar Scanner installed
-
-✅ Port 9000 accessible
-
-✅ Quality Gate status
-
-Scenario 4
-
-Docker build succeeds locally but fails in Jenkins.
-
-Check
-
-✅ Docker installed on agent
-
-✅ Jenkins user in docker group
-
-✅ Docker daemon running
-
-✅ Disk space available
-
-✅ Dockerfile path correct
-
-Scenario 5
-
-Docker image built successfully but push to ECR fails.
-
-Check
-
-✅ AWS credentials
-
-✅ IAM permissions
-
-✅ ECR login performed
-
-✅ Repository exists
-
-✅ Correct region
-
-Common permission:
-
-Shell
-1
-ecr:GetAuthorizationToken
-2
-ecr:PutImage
-3
-ecr:UploadLayerPart
-Show more lines
-Scenario 6
-
-Image pushed to ECR successfully but deployment to EKS fails.
-
-Check
-
-✅ kubectl configured
-
-✅ kubeconfig valid
-
-✅ Cluster reachable
-
-✅ IAM role permission
-
-✅ Namespace exists
-
-✅ Correct image tag
-
-Scenario 7
-
-Pods remain in ImagePullBackOff.
-
-Check
-
-✅ Image name correct
-
-✅ Tag exists in ECR
-
-✅ EKS node IAM role has ECR permissions
-
-✅ Image repository accessible
-
-Scenario 8
-
-Deployment successful but application unavailable.
-
-Check
-
-✅ Pod status
-
-✅ Pod logs
-
-✅ Service configuration
-
-✅ Endpoints populated
-
-✅ Ingress/ALB health checks
-
-✅ Application listening on expected port
-
-Scenario 9
-
-Jenkins build stuck in queue forever.
-
-Check
-
-✅ Available agents
-
-✅ Agent offline?
-
-✅ Executor count
-
-✅ Node label mismatch
-
-✅ Agent resource utilization
-
-Scenario 10
-
-After deployment users report errors. Need immediate recovery.
-
-Answer
-Shell
-1
-kubectl rollout undo deployment/myapp
-Show more lines
-
-Then investigate:
-✅ New image changes
-✅ Logs
-✅ ConfigMap changes
-✅ Secret modifications
-✅ Recent commits
-
--------------
-
+✅ Webhook configured?  
+✅ Webhook delivery status in GitHub  
+✅ Jenkins reachable from GitHub  
+✅ Correct repository URL  
+✅ Jenkins job trigger settings  
+✅ Jenkins logs  
+
+
+## SonarQube stage failing. What would you investigate?
+SonarQube server reachable  
+Authentication token valid  
+Sonar Scanner installed  
+Port 9000 accessible  
+Quality Gate status  
+
+
+## Docker build succeeds locally but fails in Jenkins.
+Check:  
+Docker installed on agent  
+Jenkins user in docker group  
+Docker daemon running  
+Disk space available  
+Dockerfile path correct  
+
+## Image pushed to ECR successfully but deployment to EKS fails.
+Check:  
+✅ kubectl configured  
+✅ kubeconfig valid  
+✅ Cluster reachable  
+✅ IAM role permission  
+✅ Namespace exists  
+✅ Correct image tag  
+
+
+## Jenkins build stuck in queue forever.
+Check  
+✅ Available agents  
+✅ Agent offline?  
+✅ Executor count  
+✅ Node label mismatch  
+✅ Agent resource utilization  
+
+---
 ## 🔥 Q. CI/CD Pipeline Design. Explain Your Multi-Environment Setup (Dev/UAT/Prod).
 In my projects, we typically maintain separate environments such as Development, UAT, and Production to ensure changes are properly tested before reaching end users.  
 The pipeline starts when developers push code to Git. Jenkins triggers the build process, runs code quality checks, executes unit tests, builds a Docker image, and pushes it to a container registry such as Amazon ECR.
